@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Values Questionnaire (PVQ-21)</title>
+<style>
+  body {font-family: Arial, sans-serif; max-width: 800px; margin: auto; padding: 20px; line-height: 1.5;}
+  h1, h2 {text-align: center;}
+  .question {margin-bottom: 20px; padding: 10px; border-bottom: 1px solid #ddd;}
+  .options {display: flex; justify-content: space-between; margin-top: 8px;}
+  button {
+    background-color: #0066cc; color: white; border: none; padding: 12px 20px;
+    font-size: 16px; border-radius: 6px; cursor: pointer; display: block; margin: 30px auto;
+  }
+  button:hover {background-color: #004c99;}
+</style>
+</head>
+<body>
+
+<h1>Human Values Questionnaire (PVQ-21)</h1>
+<p>Please indicate how similar each statement is to you using the scale below:</p>
+<p><strong>-1 = Not like me at all, 0 = Not like me, 1 = A little like me, 2 = Somewhat like me, 3 = A lot like me, 4 = Completely like me</strong></p>
+
+<form id="pvqForm"></form>
+<button type="button" onclick="calculateScores()">Submit</button>
+
+<script>
+const items = [
+  "Thinking up new ideas and being creative is important to me. I like to do things in my own original way.",
+  "It is important to me to be rich. I want to have a lot of money and expensive things.",
+  "I think it is important that every person in the world be treated equally. I believe everyone should have equal opportunities in life.",
+  "It's important to me to show my abilities. I want people to admire what I do.",
+  "It is important to me to live in secure surroundings. I avoid anything that might endanger my safety.",
+  "I like surprises and am always looking for new things to do. I think it is important to do lots of different things in life.",
+  "I believe that people should do what they're told. I think people should follow rules at all times, even when no one is watching.",
+  "It is important to listen to people who are different from me. Even when I disagree with them, I still want to understand them.",
+  "It is important to me to be humble and modest. I try not to draw attention to myself.",
+  "Having a good time is important to me. I like to “spoil” myself.",
+  "It is important to me to make my own decisions about what I do. I like to be free to plan and not depend on others.",
+  "It's very important to me to help the people around me. I want to care for their well-being.",
+  "Being very successful is important to me. I hope people will recognize my achievements.",
+  "It is important to me that the government insures my safety against all threats. I want the state to be strong so it can defend its citizens.",
+  "I look for adventures and like to take risks. I want to have an exciting life.",
+  "It is important to me to always behave properly. I want to avoid doing anything people would say is wrong.",
+  "It is important to me to get respect from others. I want people to do what I say.",
+  "It is important to me to be loyal to my friends. I want to devote myself to people close to me.",
+  "I strongly believe that people should care for nature. Looking after the environment is important to me.",
+  "Tradition is important to me. I try to follow the customs handed down by my religion or family.",
+  "I seek every chance I can to have fun. It is important to me to do things that give me pleasure."
+];
+
+const valueMapping = {
+  "Self-Direction": [1, 11],
+  "Power": [2, 17],
+  "Universalism": [3, 8, 19],
+  "Achievement": [4, 13],
+  "Security": [5, 14],
+  "Stimulation": [6, 15],
+  "Conformity": [7, 16],
+  "Tradition": [9, 20],
+  "Hedonism": [10, 21],
+  "Benevolence": [12, 18]
+};
+
+// Build questions dynamically
+const form = document.getElementById("pvqForm");
+items.forEach((text, i) => {
+  const div = document.createElement("div");
+  div.classList.add("question");
+  div.innerHTML = `<strong>${i + 1}.</strong> ${text}
+  <div class="options">
+    ${[-1, 0, 1, 2, 3, 4].map(v =>
+      `<label><input type="radio" name="q${i + 1}" value="${v}" required> ${v}</label>`
+    ).join("")}
+  </div>`;
+  form.appendChild(div);
+});
+
+function calculateScores() {
+  const formData = new FormData(form);
+  const results = {};
+
+  // Initialize value arrays
+  for (let key in valueMapping) results[key] = [];
+
+  // Collect scores
+  for (let key in valueMapping) {
+    valueMapping[key].forEach(num => {
+      const val = parseFloat(formData.get(`q${num}`));
+      results[key].push(val);
+    });
+  }
+
+  // Compute averages
+  const scores = {};
+  for (let key in results) {
+    const arr = results[key];
+    scores[key] = (arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2);
+  }
+
+  // Save scores to localStorage and redirect
+  localStorage.setItem("pvqScores", JSON.stringify(scores));
+  window.location.href = "results.html";
+}
+</script>
+</body>
+</html>
